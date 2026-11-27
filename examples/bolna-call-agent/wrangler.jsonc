@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "bolna-cloudflare-agent",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-06-11",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "BOLNA_API_BASE": "https://api.bolna.ai"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "BolnaCallAgent", "class_name": "BolnaCallAgent" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["BolnaCallAgent"] }]
+}

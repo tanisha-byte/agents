@@ -1,0 +1,25 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "compatibility_date": "2026-06-11",
+  "compatibility_flags": [
+    "nodejs_compat",
+    // The Vitest plugin needs these flags on top of nodejs_compat.
+    "enable_nodejs_tty_module",
+    "enable_nodejs_fs_module",
+    "enable_nodejs_http_modules",
+    "enable_nodejs_perf_hooks_module",
+    "enable_nodejs_v8_module",
+    "enable_nodejs_process_v2"
+  ],
+  "main": "../index.ts",
+  "vars": {
+    "BOLNA_API_BASE": "https://api.bolna.test",
+    "BOLNA_API_KEY": "test-bolna-key",
+    "BOLNA_AGENT_ID": "test-agent-id",
+    "APP_TOKEN": "test-app-token"
+  },
+  "durable_objects": {
+    "bindings": [{ "class_name": "BolnaCallAgent", "name": "BolnaCallAgent" }]
+  },
+  "migrations": [{ "new_sqlite_classes": ["BolnaCallAgent"], "tag": "v1" }]
+}

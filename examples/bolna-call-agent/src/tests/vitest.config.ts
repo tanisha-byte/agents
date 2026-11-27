@@ -1,0 +1,23 @@
+import path from "node:path";
+import { cloudflareTest } from "@cloudflare/vitest-plugin";
+import { stripNodeModulesSourceMapReferences } from "../../../../scripts/vitest/strip-node-modules-source-map-references";
+import { defineConfig } from "vitest/config";
+
+const testsDir = import.meta.dirname;
+
+export default defineConfig({
+  plugins: [
+    stripNodeModulesSourceMapReferences(),
+    cloudflareTest({
+      wrangler: {
+        configPath: path.join(testsDir, "wrangler.jsonc")
+      }
+    })
+  ],
+  test: {
+    name: "bolna-call-agent-example",
+    retry: 0,
+    include: [path.join(testsDir, "**/*.test.ts")],
+    testTimeout: 15_000
+  }
+});

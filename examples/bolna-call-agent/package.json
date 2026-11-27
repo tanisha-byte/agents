@@ -1,0 +1,24 @@
+{
+  "name": "@cloudflare/agents-bolna-call-agent",
+  "description": "An Agent that places phone calls through Bolna and receives call results by webhook.",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "vitest --run --config src/tests/vitest.config.ts",
+    "types": "wrangler types env.d.ts --include-runtime false"
+  },
+  "dependencies": {
+    "agents": "*"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.9.1",
+    "@cloudflare/workers-types": "^5.20261014.1",
+    "msw": "^2.7.0",
+    "typescript": "^6.0.3",
+    "vitest": "4.1.11",
+    "wrangler": "^4.145.0"
+  }
+}
