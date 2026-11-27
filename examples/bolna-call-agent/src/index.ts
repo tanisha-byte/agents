@@ -22,7 +22,10 @@ export type BolnaExecution = {
   summary?: string | null;
   extracted_data?: Record<string, unknown> | null;
   conversation_duration?: number | null;
-  telephony_data?: { recording_url?: string | null } | null;
+  telephony_data?: {
+    to_number?: string | null;
+    recording_url?: string | null;
+  } | null;
   context_details?: {
     recipient_data?: Record<string, unknown> | null;
   } | null;
@@ -96,15 +99,27 @@ export class BolnaCallAgent extends Agent<Env, CallsState> {
   }
 
   handleBolnaEvent(execution: BolnaExecution) {
-    const existing = this.state.calls[execution.id];
-    if (!existing) return false;
+    // A call can be placed even when the POST /call response is lost (for
+    // example a gateway timeout), so the first webhook may be the first time
+    // this agent sees the execution.
+    const existing: CallRecord = this.state.calls[execution.id] ?? {
+      executionId: execution.id,
+      to: execution.telephony_data?.to_number ?? "unknown",
+      status: "queued",
+      summary: null,
+      transcript: null,
+      extractedData: null,
+      recordingUrl: null,
+      durationSeconds: null,
+      updatedAt: new Date().toISOString()
+    };
     // Webhooks can arrive out of order; a final result is never overwritten
     // by a later in-progress event.
     if (
       TERMINAL_STATUSES.has(existing.status) &&
       !TERMINAL_STATUSES.has(execution.status)
     ) {
-      return true;
+      return;
     }
     this.saveCall({
       ...existing,
@@ -121,7 +136,6 @@ export class BolnaCallAgent extends Agent<Env, CallsState> {
     if (execution.status === "completed") {
       this.onCallCompleted(this.state.calls[execution.id]);
     }
-    return true;
   }
 
   // Fallback for missed webhooks: poll GET /executions/{id} until the call
@@ -189,8 +203,8 @@ export default {
         return Response.json({ ignored: true }, { status: 202 });
       }
       const agent = await getAgentByName(env.BolnaCallAgent, agentName);
-      const matched = await agent.handleBolnaEvent(execution);
-      return Response.json({ matched });
+      await agent.handleBolnaEvent(execution);
+      return Response.json({ ok: true });
     }
 
     if (url.pathname === "/calls") {

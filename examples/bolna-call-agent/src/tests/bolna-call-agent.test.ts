@@ -141,7 +141,7 @@ describe("BolnaCallAgent", () => {
       telephony_data: { recording_url: "https://example.com/rec.mp3" },
       context_details: context
     });
-    expect(await response.json()).toEqual({ matched: true });
+    expect(await response.json()).toEqual({ ok: true });
 
     // A late event must not overwrite the final result.
     await sendWebhook({
@@ -159,6 +159,25 @@ describe("BolnaCallAgent", () => {
       recordingUrl: "https://example.com/rec.mp3",
       durationSeconds: 28
     });
+  });
+
+  it("stores results for a call whose POST /call response was lost", async () => {
+    const response = await sendWebhook({
+      id: "exec-lost-response",
+      status: "completed",
+      summary: "Confirmed for Friday.",
+      telephony_data: { to_number: "+919876543210" },
+      context_details: { recipient_data: { cf_agent_name: "lost-response" } }
+    });
+    expect(response.status).toBe(200);
+    expect(await listCalls("lost-response")).toMatchObject([
+      {
+        executionId: "exec-lost-response",
+        to: "+919876543210",
+        status: "completed",
+        summary: "Confirmed for Friday."
+      }
+    ]);
   });
 
   it("does not leak results to other agent instances", async () => {
